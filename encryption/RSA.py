@@ -51,4 +51,4 @@ def decrypt(CiperText: int, privKey: int) -> int:
 if __name__ == "__main__":
     pub, priv = keyGen()
 
-    print(decrypt(encrypt("🙂 Hello My name is veer now shut up please", pub), priv))
+    print(decrypt(encrypt("🙂", pub), priv))

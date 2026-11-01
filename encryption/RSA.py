@@ -1,6 +1,6 @@
 from PrimeNumbers import twoRandomPrimes
-from StringHelper import stringTointeger, integerToString
 from math import lcm
+import OAEP
 
 
 def keyGen():
@@ -10,32 +10,45 @@ def keyGen():
     while p == q:
         p, q = twoRandomPrimes()
 
-    public = [p * q]
+    n = p * q
+    public = []
 
     lmbmodnum = lcm(p - 1, q - 1)
 
     e = 65_537
-    public.append(e)
-    private = pow(e, -1, lmbmodnum)
+
+    public = (n, e)
+    private = (n, pow(e, -1, lmbmodnum))
 
     return public, private
 
 
-def OAEP(Message: int) -> int:
-    pass
-
-
-def encrypt(Message: int, pubKey: list[int]) -> int:
+def encrypt(Message: str, pubKey: list[int]) -> int:
     n, e = pubKey
-    assert Message < n, "message too large for modulus"
-    return pow(Message, e, n)
+    k = (n.bit_length() + 7) // 8
+
+    message_bytes = Message.encode("utf-16")
+    encoded = OAEP.encode(message_bytes, k)
+
+    message_int = OAEP.os2ip(encoded)
+
+    return pow(message_int, e, n)
 
 
-def decrypt(CiperText: int, privKey: int, pubkey: list[int]) -> int:
-    return pow(CiperText, privKey, pubkey[0])
+def decrypt(CiperText: int, privKey: int) -> int:
+
+    n, d = privKey
+    k = (n.bit_length() + 7) // 8
+
+    decrypted_int = pow(CiperText, d, n)
+    decoded_bytes = OAEP.i2osp(decrypted_int, k)
+
+    message_bytes = OAEP.decode(decoded_bytes, k)
+
+    return message_bytes.decode("utf-16")
 
 
-def ReverseOAEP(
-    Message: int,
-):
-    pass
+if __name__ == "__main__":
+    pub, priv = keyGen()
+
+    print(decrypt(encrypt("🙂 Hello My name is veer now shut up please", pub), priv))

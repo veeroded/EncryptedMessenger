@@ -35,7 +35,7 @@ def encrypt(Message: str, pubKey: list[int]) -> int:
     return pow(message_int, e, n)
 
 
-def decrypt(CiperText: int, privKey: int) -> int:
+def decrypt(CiperText: int, privKey: tuple[int, int]) -> int:
 
     n, d = privKey
     k = (n.bit_length() + 7) // 8
@@ -50,5 +50,7 @@ def decrypt(CiperText: int, privKey: int) -> int:
 
 if __name__ == "__main__":
     pub, priv = keyGen()
-
-    print(decrypt(encrypt("🙂", pub), priv))
+    enc = encrypt(("The what do you want to encrypt"), pub)
+    print(f"the ecrypted text is {enc}")
+    print(f"the priv key is {priv}")
+    print(decrypt(enc, priv))

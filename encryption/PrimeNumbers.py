@@ -12,8 +12,10 @@ def factor(n: int) -> tuple[int, int]:
 
 
 def isprime(CheckedNumber: int) -> bool:
-    if CheckedNumber % 2 == 0:
-        return False
+    Checknums = [2, 3, 5, 7, 11, 13, 17]
+    for i in Checknums:
+        if CheckedNumber % i == 0:
+            return False
 
     s, d = factor(CheckedNumber - 1)
 
@@ -21,7 +23,7 @@ def isprime(CheckedNumber: int) -> bool:
         a = randint(2, CheckedNumber - 2)
         x = pow(a, d, CheckedNumber)
         for __ in range(s):
-            y = x**2 % CheckedNumber
+            y = pow(x, 2, CheckedNumber)
             if y == 1 and x != 1 and x != CheckedNumber - 1:
                 return False
 
